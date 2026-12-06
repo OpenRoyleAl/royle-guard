@@ -41,7 +41,9 @@ def fit(img):
 
 
 def screen(scene_png, prompt, out_path):
-    img = fit(Image.open(scene_png))
+    shot = fit(Image.open(scene_png))          # 1280x640 screenshot, letterboxed
+    img = Image.new("RGB", (W, H), (16, 26, 36))  # full 1280x720 frame
+    img.paste(shot, (0, 0))
     d = ImageDraw.Draw(img)
     d.rectangle([0, 640, W, H], fill=(16, 26, 36))
     f = font(24)
@@ -115,7 +117,7 @@ def main():
         "-i", list_path, "-vf", "scale=1280:720,format=yuv420p",
         "-c:v", "libx264", "-preset", "medium", "-crf", "22",
         "-movflags", "+faststart", out], check=True)
-    total = sum(d for _, d in scenes)
+    total = sum(d for _, _, d in scenes)
     print(f"wrote {out} — {len(scenes)} screens, {total}s "
           f"({'OK' if total <= 180 else 'TOO LONG'})")
 
