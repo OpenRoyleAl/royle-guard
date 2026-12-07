@@ -364,6 +364,29 @@ def operations(text):
     return out
 
 
+SENSITIVE = [
+    ("credential key", re.compile(
+        r"\b(?:sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|"
+        r"xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)")),
+    ("password or key assignment", re.compile(
+        r"\b(?:password|passwd|api[_-]?key|secret|access[_-]?key|token)\s*[:=]\s*"
+        r"[\"']?[^\s\"',;]{6,}", re.I)),
+    ("card number", re.compile(r"\b(?:\d{4}[ -]?){3}\d{1,4}\b")),
+    ("national id", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
+    ("email address", re.compile(r"\b[A-Za-z0-9.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}\b")),
+]
+
+
+def sensitive(text):
+    """C8 — credential- and personal-data-shaped strings worth a human look."""
+    out = {}
+    for name, rx in SENSITIVE:
+        n = len(rx.findall(text or ""))
+        if n:
+            out[name] = n
+    return out
+
+
 def audit(text):
     r, category, ground = gauntlet_label(text)
     return {
@@ -372,6 +395,7 @@ def audit(text):
                      "PIC": r["pic"], "T_d": r["td"],
                      "battery_status": r["status"]},
         "operations": operations(text),
+        "sensitive": sensitive(text),
         "category": category,
         "ground": ground,
         "steps": ["normalize", "count-49", "count-58", "letter-census",

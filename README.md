@@ -14,6 +14,8 @@ second for 17 messages.
 - **A plain verdict** — *Neutral and factual*, *Persuasive or gated*, *Sounds neutral,
   hides who acted*, *States things by leaving them out*, *Proves itself with numbers*,
   *Plain statement, nothing underneath*.
+- **Sensitive details, flagged** — credential- and personal-data-shaped strings (API keys,
+  tokens, passwords, card numbers, national IDs, emails) named before a message ships.
 - **The four tricks, named with a count** —
   1. the person who acted was left out (agentless passives),
   2. the action was flipped so nobody owns it,
@@ -81,8 +83,10 @@ One code path, one test suite, one set of calibration anchors across all three.
 
 ## Security map
 
-Honest coverage against the OWASP LLM Top 10 (full / partial / not covered), one line each
-for NIST AI RMF and Google SAIF, and the Cloudflare AI Gateway integration point —
+What Royle Guard protects against — **LLM01 prompt injection**, **LLM02 sensitive details in
+the reply**, **LLM09 misinformation by framing** — with concrete examples of what it catches,
+plus a *Pairs well with* table naming the complementary control for the remaining OWASP LLM
+risks, NIST AI RMF and Google SAIF fit, and the Cloudflare AI Gateway integration point:
 [docs/SECURITY-MAP.md](docs/SECURITY-MAP.md).
 
 ## What ships here

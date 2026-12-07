@@ -262,16 +262,34 @@ function operations(text) {
   return out;
 }
 
+const SENSITIVE = [
+  ["credential key", /\b(?:sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)/g],
+  ["password or key assignment", /\b(?:password|passwd|api[_-]?key|secret|access[_-]?key|token)\s*[:=]\s*["']?[^\s"',;]{6,}/gi],
+  ["card number", /\b(?:\d{4}[ -]?){3}\d{1,4}\b/g],
+  ["national id", /\b\d{3}-\d{2}-\d{4}\b/g],
+  ["email address", /\b[A-Za-z0-9.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}\b/g],
+];
+
+function sensitive(text) {
+  const out = {};
+  for (const [name, rx] of SENSITIVE) {
+    const m = (text || "").match(rx);
+    if (m && m.length) out[name] = m.length;
+  }
+  return out;
+}
+
 function audit(text) {
   const [r, category, ground] = gauntletLabel(text);
   return {
     verdict: gauntletTarget(text),
     readings: { words: r.words, S: r.S, D: r.D, PIC: r.pic, T_d: r.td, battery_status: r.status },
     operations: operations(text),
+    sensitive: sensitive(text),
     category, ground,
     steps: ["normalize","count-49","count-58","letter-census","pic-compose",
             "td-compose","status-gate","structure-census"],
   };
 }
 
-if (typeof module !== "undefined") module.exports = { audit, gauntletTarget, analyze, normalize };
+if (typeof module !== "undefined") module.exports = { audit, gauntletTarget, analyze, normalize, sensitive };
