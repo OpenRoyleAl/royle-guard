@@ -71,7 +71,7 @@ def card(title, sub, out_path, accent=BLUE):
     d.text((60, 200), title, font=font(46), fill=INK)
     d.text((60, 280), sub, font=font(26), fill=SOFT)
     d.line([60, 360, W - 60, 360], fill=LINE, width=2)
-    d.text((60, 390), "openroyleal.github.io/royle-guard", font=font(24), fill=accent)
+    d.text((60, 390), "guard.openroyleal.com", font=font(24), fill=accent)
     d.rectangle([0, 640, W, H], fill=(16, 26, 36))
     img.save(out_path)
 
@@ -81,15 +81,15 @@ def main():
     scenes = [
         (os.path.join(shots, "_title.png"), "Royle Guard — a slow walkthrough of the product", 8),
         (os.path.join(shots, "s1-hero.png"),
-         "1 — Open the site. Paste a message, or tap one of the four examples.", 14),
+         "1 — Open guard.openroyleal.com. Paste a message, or tap one of the examples.", 14),
         (os.path.join(shots, "s2-result.png"),
          "2 — Press “Check this message”. The verdict comes back in plain words, with what it found.", 16),
         (os.path.join(shots, "s3-looksfor.png"),
-         "3 — The four things it looks for, explained in plain English.", 14),
+         "3 — What it protects against: prompt injection, sensitive details, misinformation by framing.", 14),
         (os.path.join(shots, "s4-how.png"),
-         "4 — How it works: count the markers, weigh them, then name the verdict.", 14),
+         "4 — Pairs well with: rate limits, sandboxing and human approval own the rest.", 14),
         (os.path.join(shots, "s5-footer.png"),
-         "5 — Everything is open: the code, the method note and this walkthrough.", 12),
+         "5 — Results, and where it fits: NIST AI RMF, Google SAIF, Cloudflare AI Gateway.", 12),
         (os.path.join(shots, "s6-repo.png"),
          "6 — The code lives at github.com/OpenRoyleAl/royle-guard.", 14),
         (os.path.join(shots, "_end.png"),
