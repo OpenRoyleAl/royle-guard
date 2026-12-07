@@ -52,14 +52,17 @@
   .cov { display:inline-block; padding:2px 10px; border-radius:999px; font-size:14px;
          font-weight:600; white-space:nowrap; }
   .cov.partial { background:#fef3e2; color:var(--amber); }
-  .cov.none { background:#eef1f5; color:var(--soft); }
+  .cov.none { background:#eef1f5; color:var(--soft); font-style:normal; }
+  .map-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   table.map { width:100%; font-size:15.5px; margin-top:8px; }
   table.map td, table.map th { vertical-align:top; text-align:left; }
   table.map caption { text-align:left; color:var(--soft); font-size:14px; padding-bottom:6px; }
   table.map .r { font-weight:600; }
   .refs { columns:2; font-size:16px; }
-  .refs li { margin:6px 0; overflow-wrap:anywhere; }
-  @media (max-width:640px){ .refs{ columns:1; } table.map .r{ white-space:normal; } }
+  .refs li { margin:6px 0; overflow-wrap:anywhere; break-inside:avoid; }
+  .refs a { color:var(--blue); text-decoration:none; }
+  .refs a:hover { text-decoration:underline; }
+  @media (max-width:640px){ .refs{ columns:1; } }
   .fact { flex:1 1 200px; background:var(--card); border:1px solid var(--line);
           border-radius:14px; padding:16px; }
   .fact b { display:block; font-size:26px; color:var(--blue); }
@@ -136,6 +139,7 @@
     honest coverage: <strong>no category is fully covered</strong>. It is an auditor, not a control.
     Full map, notes and check list: <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">docs/SECURITY-MAP.md</a>.</p>
   <div class="card">
+    <div class="map-scroll">
     <table class="map">
       <caption>OWASP LLM Top 10 — coverage of each risk by Royle Guard</caption>
       <tr><th class="r" scope="col">Risk</th><th scope="col">Coverage</th><th scope="col">What Royle Guard does</th></tr>
@@ -160,6 +164,7 @@
       <tr><th class="r" scope="row">LLM10 Unbounded Consumption</th><td><span class="cov none">Not covered</span></td>
           <td>No rate limiting (the engine itself makes no model calls, so it adds no token cost).</td></tr>
     </table>
+    </div>
   </div>
 
   <h2>Where it fits</h2>
@@ -180,10 +185,10 @@
   <div class="card">
     <p style="margin-top:0"><strong>Cloudflare AI Gateway</strong> carries the model call; Royle Guard makes none.
       Request → Gateway (model) → Royle Guard audits the text → send.</p>
-    <p style="color:var(--soft);font-size:15.5px">Verified 2026-12-07: the engine runs anywhere Python or Node runs (4/4 calibration anchors,
+    <p style="color:var(--soft);font-size:15.5px">Verified: the engine runs anywhere Python or Node runs (4/4 calibration anchors,
       277/277 identical Python↔browser results, ~17 messages/second on one CPU core), and our AI Gateway endpoints answer
       over HTTPS with HTTP 401 when called without a token — reachable, authentication enforced, no model call made.
-      An end-to-end product wiring is not claimed as deployed. Figures and method:
+      An end-to-end product wiring is not claimed as deployed. Figures, method and run date:
       <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">security map</a>.</p>
   </div>
 
