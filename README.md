@@ -79,6 +79,12 @@ One code path, one test suite, one set of calibration anchors across all three.
 - `video/` — the walkthrough video and the script that renders it
 - `WRITEUP.md` — the long-form method note
 
+## Security map
+
+Honest coverage against the OWASP LLM Top 10 (full / partial / not covered), one line each
+for NIST AI RMF and Google SAIF, and the Cloudflare AI Gateway integration point —
+[docs/SECURITY-MAP.md](docs/SECURITY-MAP.md).
+
 ## What ships here
 
 Our code, our tests, our example messages and our own measured counts. The 107-marker

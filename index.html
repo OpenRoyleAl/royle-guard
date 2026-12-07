@@ -49,6 +49,16 @@
       width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff;
       font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .facts { display:flex; flex-wrap:wrap; gap:12px; }
+  .cov { display:inline-block; padding:2px 10px; border-radius:999px; font-size:14px;
+         font-weight:600; white-space:nowrap; }
+  .cov.p { background:#fef3e2; color:#b45309; }
+  .cov.n { background:#eef1f5; color:#5b6b7a; }
+  table.map { width:100%; font-size:15.5px; margin-top:8px; }
+  table.map td { vertical-align:top; }
+  table.map td.r { font-weight:600; white-space:nowrap; }
+  .refs { columns:2; font-size:16px; }
+  .refs li { margin:6px 0; word-break:break-all; }
+  @media (max-width:640px){ .refs{ columns:1; } }
   .fact { flex:1 1 200px; background:var(--card); border:1px solid var(--line);
           border-radius:14px; padding:16px; }
   .fact b { display:block; font-size:26px; color:var(--blue); }
@@ -117,6 +127,74 @@
     <div class="fact"><b>0 mistakes</b><span>when re-counting the reference set — every
       number reproduced exactly</span></div>
     <div class="fact"><b>1 second</b><span>to check about 17 messages, on a normal laptop</span></div>
+  </div>
+
+  <h2>Security map</h2>
+  <p style="color:var(--soft)">How Royle Guard lines up with the
+    <a href="https://genai.owasp.org/llm-top-10/" style="color:var(--blue)">OWASP LLM Top 10</a> —
+    honest coverage: <strong>no category is fully covered</strong>. It is an auditor, not a control.
+    Full map, notes and check list: <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">docs/SECURITY-MAP.md</a>.</p>
+  <div class="card">
+    <table class="map">
+      <tr><td class="r">LLM01 Prompt Injection</td><td><span class="cov p">Partial</span></td>
+          <td>Dropped actor, substituted wording or a missing caveat often survive an injected instruction. It does not guard a live prompt.</td></tr>
+      <tr><td class="r">LLM02 Sensitive Information</td><td><span class="cov n">Not covered</span></td>
+          <td>No secret or personal-data scanning.</td></tr>
+      <tr><td class="r">LLM03 Supply Chain</td><td><span class="cov n">Not covered</span></td>
+          <td>Models, packages and datasets are out of scope.</td></tr>
+      <tr><td class="r">LLM04 Data &amp; Model Poisoning</td><td><span class="cov n">Not covered</span></td>
+          <td>Audits single messages, not corpus provenance.</td></tr>
+      <tr><td class="r">LLM05 Improper Output Handling</td><td><span class="cov n">Not covered</span></td>
+          <td>Does not sanitize or escape output.</td></tr>
+      <tr><td class="r">LLM06 Excessive Agency</td><td><span class="cov p">Partial</span></td>
+          <td>A reply that hides who acted is the visible shadow of an agent without an owner. Tools and permissions are not constrained.</td></tr>
+      <tr><td class="r">LLM07 System Prompt Leakage</td><td><span class="cov n">Not covered</span></td>
+          <td>Does not look for prompt fragments in output.</td></tr>
+      <tr><td class="r">LLM08 Vector &amp; Embedding Weaknesses</td><td><span class="cov n">Not covered</span></td>
+          <td>No retrieval or embedding pipeline involved.</td></tr>
+      <tr><td class="r">LLM09 Misinformation</td><td><span class="cov p">Partial</span></td>
+          <td>Measures how a claim is dressed — hedging, framing, performed neutrality — not whether it is true.</td></tr>
+      <tr><td class="r">LLM10 Unbounded Consumption</td><td><span class="cov n">Not covered</span></td>
+          <td>No rate limiting (the engine itself makes no model calls, so it adds no token cost).</td></tr>
+    </table>
+  </div>
+
+  <h2>Where it fits</h2>
+  <div class="card">
+    <p><strong>NIST AI RMF</strong></p>
+    <p style="color:var(--soft)">· <strong>Govern</strong> — one published map and a deterministic engine give the team a written, repeatable definition of “checked”.<br>
+      · <strong>Map</strong> — the security map is the scoping statement: which text, which risks, which are out.<br>
+      · <strong>Measure</strong> — readings are counts, not opinions, and they reproduce (4/4 anchors, 277/277 cross-checks).<br>
+      · <strong>Manage</strong> — findings arrive as plain English with a fix, before the message ships.</p>
+    <p style="margin-top:14px"><strong>Google SAIF</strong></p>
+    <p style="color:var(--soft)">Royle Guard sits in the measure-and-respond loop over the asset teams already have — the message:
+      score it, see the risk, act on it, with no second model in the path.</p>
+  </div>
+
+  <h2>Integration point</h2>
+  <div class="card">
+    <p style="margin-top:0"><strong>Cloudflare AI Gateway</strong> carries the model call; Royle Guard makes none.
+      Request → Gateway (model) → Royle Guard audits the text → send.</p>
+    <p style="color:var(--soft);font-size:15.5px">Verified today: the engine runs anywhere Python or Node runs (4/4 calibration anchors,
+      277/277 identical Python↔browser results, ~17 messages/second on one CPU core), and our AI Gateway endpoints answer
+      over HTTPS with HTTP 401 when called without a token — reachable, authentication enforced, no model call made.
+      An end-to-end product wiring is not claimed as deployed. Details: <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">security map</a>.</p>
+  </div>
+
+  <h2>References</h2>
+  <div class="card">
+    <ul class="refs">
+      <li><a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents — Anthropic</a></li>
+      <li><a href="https://docs.anthropic.com/en/docs/claude-code/security">Claude Code security — Anthropic docs</a></li>
+      <li><a href="https://genai.owasp.org/llm-top-10/">OWASP LLM Top 10</a></li>
+      <li><a href="https://genai.owasp.org/llm-top-10/llm01-prompt-injection/">OWASP LLM01 — Prompt Injection</a></li>
+      <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
+      <li><a href="https://developers.cloudflare.com/ai-gateway/">Cloudflare AI Gateway</a></li>
+      <li><a href="https://github.com/enguard-ai/awesome-ai-guardrails">Awesome AI guardrails</a></li>
+      <li><a href="https://modelcontextprotocol.io">Model Context Protocol</a></li>
+      <li><a href="https://platform.openai.com/docs/guides/safety-best-practices">Safety best practices — OpenAI</a></li>
+      <li><a href="https://saif.google">Google SAIF</a></li>
+    </ul>
   </div>
 
   <footer>
