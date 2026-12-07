@@ -97,7 +97,7 @@ def main():
     ]
     card("Royle Guard", "Paste a message. See what it is hiding — in plain words.",
          os.path.join(shots, "_title.png"))
-    card("Thank you for watching", "Royle Guard is built for FFM Coach, alfred.report and ThanksU.org.",
+    card("Thank you for watching", "Royle Guard — an OpenRoyleAl product. Same message, same numbers.",
          os.path.join(shots, "_end.png"), accent=(15, 123, 82))
 
     frames = []

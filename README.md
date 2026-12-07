@@ -7,7 +7,7 @@ and emails. It counts, it weighs, it names — and it never guesses. **Same mess
 numbers, on any machine.** No AI judges the text, no randomness, CPU only, roughly a
 second for 17 messages.
 
-**Live site:** https://openroyleal.github.io/royle-guard/
+**Live site:** https://guard.openroyleal.com/ (the old GitHub Pages URL redirects here)
 
 ## What it tells you
 
@@ -97,5 +97,4 @@ product is self-contained. No third-party data, no credentials, no GPU/TPU.
 
 ---
 
-**OpenRoyleAl** — Cloudflare-first agents. Royle Guard is the guardrail layer for
-FFM Coach, alfred.report and ThanksU.org.
+**OpenRoyleAl** — Cloudflare-first agents.
