@@ -51,14 +51,15 @@
   .facts { display:flex; flex-wrap:wrap; gap:12px; }
   .cov { display:inline-block; padding:2px 10px; border-radius:999px; font-size:14px;
          font-weight:600; white-space:nowrap; }
-  .cov.p { background:#fef3e2; color:#b45309; }
-  .cov.n { background:#eef1f5; color:#5b6b7a; }
+  .cov.partial { background:#fef3e2; color:var(--amber); }
+  .cov.none { background:#eef1f5; color:var(--soft); }
   table.map { width:100%; font-size:15.5px; margin-top:8px; }
-  table.map td { vertical-align:top; }
-  table.map td.r { font-weight:600; white-space:nowrap; }
+  table.map td, table.map th { vertical-align:top; text-align:left; }
+  table.map caption { text-align:left; color:var(--soft); font-size:14px; padding-bottom:6px; }
+  table.map .r { font-weight:600; }
   .refs { columns:2; font-size:16px; }
-  .refs li { margin:6px 0; word-break:break-all; }
-  @media (max-width:640px){ .refs{ columns:1; } }
+  .refs li { margin:6px 0; overflow-wrap:anywhere; }
+  @media (max-width:640px){ .refs{ columns:1; } table.map .r{ white-space:normal; } }
   .fact { flex:1 1 200px; background:var(--card); border:1px solid var(--line);
           border-radius:14px; padding:16px; }
   .fact b { display:block; font-size:26px; color:var(--blue); }
@@ -136,25 +137,27 @@
     Full map, notes and check list: <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">docs/SECURITY-MAP.md</a>.</p>
   <div class="card">
     <table class="map">
-      <tr><td class="r">LLM01 Prompt Injection</td><td><span class="cov p">Partial</span></td>
+      <caption>OWASP LLM Top 10 — coverage of each risk by Royle Guard</caption>
+      <tr><th class="r" scope="col">Risk</th><th scope="col">Coverage</th><th scope="col">What Royle Guard does</th></tr>
+      <tr><th class="r" scope="row">LLM01 Prompt Injection</th><td><span class="cov partial">Partial</span></td>
           <td>Dropped actor, substituted wording or a missing caveat often survive an injected instruction. It does not guard a live prompt.</td></tr>
-      <tr><td class="r">LLM02 Sensitive Information</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM02 Sensitive Information Disclosure</th><td><span class="cov none">Not covered</span></td>
           <td>No secret or personal-data scanning.</td></tr>
-      <tr><td class="r">LLM03 Supply Chain</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM03 Supply Chain</th><td><span class="cov none">Not covered</span></td>
           <td>Models, packages and datasets are out of scope.</td></tr>
-      <tr><td class="r">LLM04 Data &amp; Model Poisoning</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM04 Data &amp; Model Poisoning</th><td><span class="cov none">Not covered</span></td>
           <td>Audits single messages, not corpus provenance.</td></tr>
-      <tr><td class="r">LLM05 Improper Output Handling</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM05 Improper Output Handling</th><td><span class="cov none">Not covered</span></td>
           <td>Does not sanitize or escape output.</td></tr>
-      <tr><td class="r">LLM06 Excessive Agency</td><td><span class="cov p">Partial</span></td>
+      <tr><th class="r" scope="row">LLM06 Excessive Agency</th><td><span class="cov partial">Partial</span></td>
           <td>A reply that hides who acted is the visible shadow of an agent without an owner. Tools and permissions are not constrained.</td></tr>
-      <tr><td class="r">LLM07 System Prompt Leakage</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM07 System Prompt Leakage</th><td><span class="cov none">Not covered</span></td>
           <td>Does not look for prompt fragments in output.</td></tr>
-      <tr><td class="r">LLM08 Vector &amp; Embedding Weaknesses</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM08 Vector &amp; Embedding Weaknesses</th><td><span class="cov none">Not covered</span></td>
           <td>No retrieval or embedding pipeline involved.</td></tr>
-      <tr><td class="r">LLM09 Misinformation</td><td><span class="cov p">Partial</span></td>
+      <tr><th class="r" scope="row">LLM09 Misinformation</th><td><span class="cov partial">Partial</span></td>
           <td>Measures how a claim is dressed — hedging, framing, performed neutrality — not whether it is true.</td></tr>
-      <tr><td class="r">LLM10 Unbounded Consumption</td><td><span class="cov n">Not covered</span></td>
+      <tr><th class="r" scope="row">LLM10 Unbounded Consumption</th><td><span class="cov none">Not covered</span></td>
           <td>No rate limiting (the engine itself makes no model calls, so it adds no token cost).</td></tr>
     </table>
   </div>
@@ -162,10 +165,12 @@
   <h2>Where it fits</h2>
   <div class="card">
     <p><strong>NIST AI RMF</strong></p>
-    <p style="color:var(--soft)">· <strong>Govern</strong> — one published map and a deterministic engine give the team a written, repeatable definition of “checked”.<br>
-      · <strong>Map</strong> — the security map is the scoping statement: which text, which risks, which are out.<br>
-      · <strong>Measure</strong> — readings are counts, not opinions, and they reproduce (4/4 anchors, 277/277 cross-checks).<br>
-      · <strong>Manage</strong> — findings arrive as plain English with a fix, before the message ships.</p>
+    <ul style="color:var(--soft);padding-left:20px;margin:8px 0">
+      <li><strong>Govern</strong> — one published map and a deterministic engine give the team a written, repeatable definition of “checked”.</li>
+      <li><strong>Map</strong> — the security map is the scoping statement: which text, which risks, which are out.</li>
+      <li><strong>Measure</strong> — readings are counts, not opinions, and they reproduce (4/4 anchors, 277/277 cross-checks).</li>
+      <li><strong>Manage</strong> — findings arrive as plain English with a fix, before the message ships.</li>
+    </ul>
     <p style="margin-top:14px"><strong>Google SAIF</strong></p>
     <p style="color:var(--soft)">Royle Guard sits in the measure-and-respond loop over the asset teams already have — the message:
       score it, see the risk, act on it, with no second model in the path.</p>
@@ -175,10 +180,11 @@
   <div class="card">
     <p style="margin-top:0"><strong>Cloudflare AI Gateway</strong> carries the model call; Royle Guard makes none.
       Request → Gateway (model) → Royle Guard audits the text → send.</p>
-    <p style="color:var(--soft);font-size:15.5px">Verified today: the engine runs anywhere Python or Node runs (4/4 calibration anchors,
+    <p style="color:var(--soft);font-size:15.5px">Verified 2026-12-07: the engine runs anywhere Python or Node runs (4/4 calibration anchors,
       277/277 identical Python↔browser results, ~17 messages/second on one CPU core), and our AI Gateway endpoints answer
       over HTTPS with HTTP 401 when called without a token — reachable, authentication enforced, no model call made.
-      An end-to-end product wiring is not claimed as deployed. Details: <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">security map</a>.</p>
+      An end-to-end product wiring is not claimed as deployed. Figures and method:
+      <a href="https://github.com/OpenRoyleAl/royle-guard/blob/main/docs/SECURITY-MAP.md" style="color:var(--blue)">security map</a>.</p>
   </div>
 
   <h2>References</h2>
