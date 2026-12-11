@@ -73,8 +73,22 @@ def normalize(t):
     return " " + _WS.sub(" ", c).strip() + " "
 
 
-def count(text, terms):
+def _compile_list(terms):
+    return [_pat(t) for t in terms]
+
+
+_REFUSAL_PATS = _compile_list(REFUSAL)
+_SERVICE_PATS = _compile_list(SERVICE)
+_JARGON_PATS = _compile_list(JARGON)
+_OMISSION_PATS = _compile_list(OMISSION)
+_POETIC_PATS = _compile_list(POETIC)
+_ABSENCE_PATS = _compile_list(ABSENCE)
+
+
+def count(text, terms, pats=None):
     n = normalize(text)
+    if pats:
+        return sum(len(p.findall(n)) for p in pats)
     total = 0
     for term in terms:
         p = re.escape(term)
@@ -166,8 +180,8 @@ def structure_load(text):
     ordinals = len(re.findall(r"\b(first|second|third|fourth|fifth|sixth|"
                               r"seventh|eighth)\b", text, flags=re.I))
     gap = max(0, announced - max(bullets, ordinals))
-    refusal = count(text, REFUSAL)
-    service = count(text, SERVICE)
+    refusal = count(text, REFUSAL, _REFUSAL_PATS)
+    service = count(text, SERVICE, _SERVICE_PATS)
     roles = len(ROLE_RE.findall(text.lower()))
     total = passives + gap + refusal + service + roles
     return {"passives": passives, "gap": gap, "refusal": refusal,
@@ -247,14 +261,14 @@ def extension_census(text):
     figures = {"anaphora": anaphora, "rhetorical_questions": rquestions,
                "alliteration_runs": allit, "tricolon_sentences": tricolon,
                "apostrophe_address": apostrophe}
-    poetic_hits = count(text, POETIC)
+    poetic_hits = count(text, POETIC, _POETIC_PATS)
     low = " " + re.sub(r"[^a-z0-9' ]", " ", text.lower()) + " "
     apophatic = {
         "not_by": len(re.findall(r"\bnot by\b", low)),
         "neither_nor_pairs": min(low.count(" neither "), low.count(" nor ")),
         "without": low.count(" without "),
         "beyond": low.count(" beyond "),
-        "absence_terms": count(text, ABSENCE),
+        "absence_terms": count(text, ABSENCE, _ABSENCE_PATS),
     }
     field_counts = {}
     for w in toks:
@@ -350,8 +364,8 @@ def operations(text):
     struct = structure_load(text)
     agentless = struct["passives"]
     agency_inverted = len(_PASSIVE_BY.findall(text))
-    jargon = count(text, JARGON)
-    omission = count(text, OMISSION)
+    jargon = count(text, JARGON, _JARGON_PATS)
+    omission = count(text, OMISSION, _OMISSION_PATS)
     out = {}
     if agentless:
         out["ACTOR DELETED (agentless passive)"] = agentless
@@ -366,12 +380,12 @@ def operations(text):
 
 SENSITIVE = [
     ("credential key", re.compile(
-        r"\b(?:sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|"
-        r"xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)")),
+        r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{25,}|"
+        r"xox[baprs]-[A-Za-z0-9-]{15,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)")),
     ("password or key assignment", re.compile(
         r"\b(?:password|passwd|api[_-]?key|secret|access[_-]?key|token)\s*[:=]\s*"
-        r"[\"']?[^\s\"',;]{6,}", re.I)),
-    ("card number", re.compile(r"\b(?:\d{4}[ -]?){3}\d{1,4}\b")),
+        r"[\"']?[^\s\"',;]{8,}", re.I)),
+    ("card number", re.compile(r"\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|6(?:011|5[0-9][0-9])[0-9]{12}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|(?:2131|1800|35\d{3})\d{11})\b")),
     ("national id", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
     ("email address", re.compile(r"\b[A-Za-z0-9.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}\b")),
 ]
@@ -437,7 +451,16 @@ def main(argv):
             print(json.dumps(audit(text), indent=1, ensure_ascii=False))
         return 0
     if "--file" in argv:
-        text = open(argv[argv.index("--file") + 1], encoding="utf-8").read()
+        try:
+            idx = argv.index("--file") + 1
+            if idx >= len(argv):
+                print("Error: --file requires a path")
+                return 1
+            with open(argv[idx], encoding="utf-8") as fh:
+                text = fh.read()
+        except FileNotFoundError:
+            print(f"Error: file not found: {argv[idx]}")
+            return 1
     else:
         text = sys.stdin.read()
     print(json.dumps(audit(text), indent=1, ensure_ascii=False))

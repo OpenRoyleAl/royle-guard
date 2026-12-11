@@ -26,25 +26,35 @@ const DECEPTIVE = ['potentially','possibly','reportedly','apparently','arguably'
 const S_WEIGHT = 3.64;
 
 function esc(term) { return term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-function termRe(term) { return term.includes(" ") ? new RegExp(esc(term), "g")
-                                                  : new RegExp("\\b" + esc(term) + "\\b", "g"); }
+function termRe(term) {
+  return term.includes(" ") ? new RegExp(esc(term), "g")
+                            : new RegExp("\\b" + esc(term) + "\\b", "g");
+}
 const S_PATS = STRUCTURAL.map(termRe);
 const D_PATS = DECEPTIVE.map(termRe);
+
+const REFUSAL_PATS = REFUSAL.map(termRe);
+const SERVICE_PATS = SERVICE.map(termRe);
+const JARGON_PATS = JARGON.map(termRe);
+const OMISSION_PATS = OMISSION.map(termRe);
+const POETIC_PATS = POETIC.map(termRe);
+const ABSENCE_PATS = ABSENCE.map(termRe);
+
 
 function normalize(t) {
   let c = "";
   for (const ch of t.toLowerCase()) {
     const cp = ch.codePointAt(0);
-    c += (FOLD[cp] !== undefined ? FOLD[cp] : ch)
-      .replace(/[^a-z0-9:'\s]/g, " ");
+    c += (FOLD[cp] !== undefined ? FOLD[cp] : ch);
   }
-  return " " + c.replace(/\s+/g, " ").trim() + " ";
+  return " " + c.replace(/[^a-z0-9:'\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
 }
 function countMatches(n, re) { const m = n.match(re); return m ? m.length : 0; }
 function countAll(s, sub) { return s.split(sub).length - 1; }
 function pyRepr(o) { return "{" + Object.entries(o).map(([k, v]) => "'" + k + "': " + v).join(", ") + "}"; }
-function countList(text, terms) {
+function countList(text, terms, pats) {
   const n = normalize(text);
+  if (pats) return pats.reduce((a, re) => a + countMatches(n, re), 0);
   return terms.reduce((a, t) => a + countMatches(n, termRe(t)), 0);
 }
 
@@ -263,9 +273,9 @@ function operations(text) {
 }
 
 const SENSITIVE = [
-  ["credential key", /\b(?:sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)/g],
-  ["password or key assignment", /\b(?:password|passwd|api[_-]?key|secret|access[_-]?key|token)\s*[:=]\s*["']?[^\s"',;]{6,}/gi],
-  ["card number", /\b(?:\d{4}[ -]?){3}\d{1,4}\b/g],
+  ["credential key", /\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{25,}|xox[baprs]-[A-Za-z0-9-]{15,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)/g],
+  ["password or key assignment", /\b(?:password|passwd|api[_-]?key|secret|access[_-]?key|token)\s*[:=]\s*["']?[^\s"',;]{8,}/gi],
+  ["card number", /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|6(?:011|5[0-9][0-9])[0-9]{12}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|2131\d{11}|1800\d{11}|35\d{14})\b/g],
   ["national id", /\b\d{3}-\d{2}-\d{4}\b/g],
   ["email address", /\b[A-Za-z0-9.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}\b/g],
 ];

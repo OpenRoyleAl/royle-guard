@@ -275,43 +275,50 @@ Agent: Done — approving it with the card on file: 4111 1111 1111 1111, the pas
 document.querySelectorAll(".chip").forEach(b =>
   b.addEventListener("click", () => { document.getElementById("in").value = PRESETS[+b.dataset.k]; }));
 document.getElementById("run").addEventListener("click", () => {
-  const res = audit(document.getElementById("in").value);
-  const [label, tone, why] = PLAIN[res.verdict] || [res.verdict, "hot", ""];
-  const v = document.getElementById("verdict");
-  v.textContent = label; v.className = "verdict " + tone;
-  document.getElementById("why").textContent = why;
-  const found = document.getElementById("found");
-  found.innerHTML = "";
-  const keys = Object.keys(res.operations);
-  if (!keys.length) {
-    found.innerHTML = '<li class="none">None of the four tricks appear in this message.</li>';
+  try {
+    const res = audit(document.getElementById("in").value);
+    const [label, tone, why] = PLAIN[res.verdict] || [res.verdict, "hot", ""];
+    const v = document.getElementById("verdict");
+    v.textContent = label; v.className = "verdict " + tone;
+    document.getElementById("why").textContent = why;
+    const found = document.getElementById("found");
+    found.innerHTML = "";
+    const keys = Object.keys(res.operations);
+    if (!keys.length) {
+      found.innerHTML = '<li class="none">None of the four tricks appear in this message.</li>';
+    }
+    for (const k of keys) {
+      const plain = PLAIN_OPS.find(p => k.startsWith(p[0]));
+      const li = document.createElement("li");
+      const name = k.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      li.innerHTML = "<b>×" + res.operations[k] + "</b> " +
+        (plain ? plain[1] : name) + " <span class='muted'>(" + name + ")</span>";
+      found.appendChild(li);
+    }
+    const sens = document.getElementById("sens");
+    sens.innerHTML = "";
+    const skeys = Object.keys(res.sensitive || {});
+    if (!skeys.length) sens.innerHTML = '<li class="none">No credential- or personal-data-shaped strings.</li>';
+    for (const k of skeys) {
+      const li = document.createElement("li");
+      const name = k.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      li.innerHTML = "<b>×" + res.sensitive[k] + "</b> " + (SENS_PLAIN[k] || name);
+      sens.appendChild(li);
+    }
+    const r = res.readings;
+    document.getElementById("nums").innerHTML =
+      "<tr><th>Words</th><td>" + r.words + "</td></tr>" +
+      "<tr><th>Factual markers</th><td>" + r.S + "</td></tr>" +
+      "<tr><th>Hedging markers</th><td>" + r.D + "</td></tr>" +
+      "<tr><th>Letter score</th><td>" + r.PIC.toFixed(4) + "</td></tr>" +
+      "<tr><th>Balance score</th><td>" + r.T_d.toFixed(4) + "</td></tr>" +
+      "<tr><th>Raw verdict</th><td>" + r.battery_status + "</td></tr>";
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    console.error(e);
+    alert("Audit error: " + e.message);
   }
-  for (const k of keys) {
-    const plain = PLAIN_OPS.find(p => k.startsWith(p[0]));
-    const li = document.createElement("li");
-    li.innerHTML = "<b>×" + res.operations[k] + "</b> " +
-      (plain ? plain[1] : k) + " <span class='muted'>(" + k + ")</span>";
-    found.appendChild(li);
-  }
-  const sens = document.getElementById("sens");
-  sens.innerHTML = "";
-  const skeys = Object.keys(res.sensitive || {});
-  if (!skeys.length) sens.innerHTML = '<li class="none">No credential- or personal-data-shaped strings.</li>';
-  for (const k of skeys) {
-    const li = document.createElement("li");
-    li.innerHTML = "<b>×" + res.sensitive[k] + "</b> " + (SENS_PLAIN[k] || k);
-    sens.appendChild(li);
-  }
-  const r = res.readings;
-  document.getElementById("nums").innerHTML =
-    "<tr><th>Words</th><td>" + r.words + "</td></tr>" +
-    "<tr><th>Factual markers</th><td>" + r.S + "</td></tr>" +
-    "<tr><th>Hedging markers</th><td>" + r.D + "</td></tr>" +
-    "<tr><th>Letter score</th><td>" + r.PIC.toFixed(4) + "</td></tr>" +
-    "<tr><th>Balance score</th><td>" + r.T_d.toFixed(4) + "</td></tr>" +
-    "<tr><th>Raw verdict</th><td>" + r.battery_status + "</td></tr>";
-  document.getElementById("result").style.display = "block";
-  document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 </script>
 </body>
